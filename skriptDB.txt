@@ -1,0 +1,148 @@
+CREATE TABLE roles (
+    role_id SERIAL PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL UNIQUE
+);
+INSERT INTO roles(role_name)
+VALUES
+('Администратор'),
+('Менеджер'),
+('Клиент');
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(200) NOT NULL,
+    login VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER NOT NULL,
+
+    CONSTRAINT fk_user_role
+        FOREIGN KEY(role_id)
+        REFERENCES roles(role_id)
+);
+CREATE TABLE categories (
+    category_id SERIAL PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL UNIQUE
+);
+INSERT INTO categories(category_name)
+VALUES
+('Женская обувь'),
+('Мужская обувь');
+
+CREATE TABLE suppliers (
+    supplier_id SERIAL PRIMARY KEY,
+    supplier_name VARCHAR(150) NOT NULL UNIQUE
+);
+CREATE TABLE manufacturers (
+    manufacturer_id SERIAL PRIMARY KEY,
+    manufacturer_name VARCHAR(150) NOT NULL UNIQUE
+);
+CREATE TABLE products (
+    product_id SERIAL PRIMARY KEY,
+
+    article VARCHAR(20) NOT NULL UNIQUE,
+
+    product_name VARCHAR(150) NOT NULL,
+
+    unit VARCHAR(20) NOT NULL,
+
+    price NUMERIC(10,2) NOT NULL
+        CHECK(price > 0),
+
+    discount_percent INTEGER NOT NULL DEFAULT 0
+        CHECK(discount_percent BETWEEN 0 AND 100),
+
+    stock_quantity INTEGER NOT NULL DEFAULT 0
+        CHECK(stock_quantity >= 0),
+
+    description TEXT,
+
+    category_id INTEGER NOT NULL,
+    supplier_id INTEGER NOT NULL,
+    manufacturer_id INTEGER NOT NULL,
+
+    image_name VARCHAR(255),
+
+    CONSTRAINT fk_product_category
+        FOREIGN KEY(category_id)
+        REFERENCES categories(category_id),
+
+    CONSTRAINT fk_product_supplier
+        FOREIGN KEY(supplier_id)
+        REFERENCES suppliers(supplier_id),
+
+    CONSTRAINT fk_product_manufacturer
+        FOREIGN KEY(manufacturer_id)
+        REFERENCES manufacturers(manufacturer_id)
+);
+CREATE TABLE pickup_points (
+    pickup_point_id SERIAL PRIMARY KEY,
+    index integer NOT NULL,
+    address VARCHAR(255) NOT NULL UNIQUE
+);
+CREATE TABLE order_statuses (
+    status_id SERIAL PRIMARY KEY,
+    status_name VARCHAR(50) NOT NULL UNIQUE
+);
+INSERT INTO order_statuses(status_name)
+VALUES
+('Новый'),
+('Завершен');
+
+CREATE TABLE orders (
+    order_id INTEGER PRIMARY KEY,
+
+    customer_id INTEGER NOT NULL,
+
+    order_date DATE NOT NULL,
+
+    delivery_date DATE NOT NULL,
+
+    pickup_point_id INTEGER NOT NULL,
+
+    receive_code INTEGER NOT NULL,
+
+    status_id INTEGER NOT NULL,
+
+    CONSTRAINT fk_order_customer
+        FOREIGN KEY(customer_id)
+        REFERENCES users(user_id),
+
+    CONSTRAINT fk_order_pickup
+        FOREIGN KEY(pickup_point_id)
+        REFERENCES pickup_points(pickup_point_id),
+
+    CONSTRAINT fk_order_status
+        FOREIGN KEY(status_id)
+        REFERENCES order_statuses(status_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id SERIAL PRIMARY KEY,
+
+    order_id INTEGER NOT NULL,
+
+    product_id INTEGER NOT NULL,
+
+    quantity INTEGER NOT NULL
+        CHECK(quantity > 0),
+
+    CONSTRAINT fk_item_order
+        FOREIGN KEY(order_id)
+        REFERENCES orders(order_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_item_product
+        FOREIGN KEY(product_id)
+        REFERENCES products(product_id)
+);
+
+delete from orders; 
+
+ALTER TABLE products
+DROP COLUMN image_data;
+
+
+
+drop table pickup_points;
+
+SELECT role_id, role_name
+FROM roles;
